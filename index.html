@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synthesis Oracle · Investment 8-Ball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#05080a;
+    --void-2:#0a1014;
+    --glass:#0e171c;
+    --culture:#43e8a8;     /* bio-luminescent green */
+    --culture-dim:#1f6b51;
+    --amber:#f4b24a;
+    --red:#f0604d;
+    --ink:#dfeae6;
+    --muted:#6f8580;
+    --line:rgba(67,232,168,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Space Mono",monospace;
+    background:
+      radial-gradient(120% 90% at 50% -10%, #0d1c1f 0%, var(--void-2) 45%, var(--void) 100%);
+    color:var(--ink);
+    min-height:100%;
+    display:flex;flex-direction:column;align-items:center;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* grain + petri-dish rings */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      radial-gradient(circle at 50% 42%, rgba(67,232,168,.07), transparent 38%);
+    opacity:.9;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.04;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;width:100%;max-width:680px;padding:42px 24px 80px;display:flex;flex-direction:column;align-items:center;gap:28px}
+
+  header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .kicker{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--culture);
+    display:flex;align-items:center;gap:12px;
+  }
+  .kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--culture);box-shadow:0 0 10px var(--culture);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.4;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+  h1{
+    font-family:"Fraunces",serif;font-weight:600;font-size:clamp(34px,7vw,56px);
+    line-height:.95;letter-spacing:-.02em;color:var(--ink);
+  }
+  h1 em{font-style:italic;color:var(--culture)}
+  .sub{font-size:12.5px;color:var(--muted);max-width:42ch;line-height:1.6}
+
+  /* question input */
+  .qbox{width:100%;max-width:460px;display:flex;flex-direction:column;gap:8px}
+  .qbox label{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .qbox textarea{
+    width:100%;resize:none;height:62px;background:var(--glass);border:1px solid var(--line);
+    border-radius:14px;color:var(--ink);font-family:"Space Mono",monospace;font-size:14px;
+    padding:14px 16px;line-height:1.45;outline:none;transition:border-color .25s,box-shadow .25s;
+  }
+  .qbox textarea::placeholder{color:#48605b}
+  .qbox textarea:focus{border-color:var(--culture-dim);box-shadow:0 0 0 3px rgba(67,232,168,.08)}
+
+  /* the ball */
+  .stage{position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center;perspective:900px}
+  .glow{position:absolute;width:330px;height:330px;border-radius:50%;filter:blur(46px);opacity:.5;background:var(--culture);transition:background .5s,opacity .5s;z-index:-1}
+  .ball{
+    width:280px;height:280px;border-radius:50%;cursor:pointer;position:relative;
+    background:
+      radial-gradient(circle at 32% 28%, #2a3a3f 0%, #121d22 34%, #070d10 72%, #03070a 100%);
+    box-shadow:
+      inset -22px -26px 60px rgba(0,0,0,.85),
+      inset 14px 16px 40px rgba(120,160,150,.10),
+      0 40px 70px rgba(0,0,0,.6);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s ease;
+    user-select:none;
+  }
+  .ball::before{ /* glossy top highlight */
+    content:"";position:absolute;top:26px;left:54px;width:90px;height:60px;border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.22), transparent 70%);
+    filter:blur(4px);
+  }
+  .ball.shake{animation:shake .55s cubic-bezier(.36,.07,.19,.97) both}
+  @keyframes shake{
+    10%{transform:translate(-7px,-3px) rotate(-4deg)}
+    20%{transform:translate(8px,4px) rotate(5deg)}
+    35%{transform:translate(-9px,5px) rotate(-6deg)}
+    50%{transform:translate(9px,-5px) rotate(6deg)}
+    65%{transform:translate(-6px,4px) rotate(-3deg)}
+    80%{transform:translate(5px,-3px) rotate(2deg)}
+    100%{transform:translate(0,0) rotate(0)}
+  }
+
+  /* the answer window — bio-luminescent green circle */
+  .window{
+    width:152px;height:152px;border-radius:50%;position:relative;overflow:hidden;
+    background:radial-gradient(circle at 50% 40%, #5cf0b6 0%, #3fd99a 48%, #25b07e 100%);
+    box-shadow:inset 0 0 26px rgba(2,30,20,.55), inset 0 0 0 2px rgba(255,255,255,.18), 0 0 30px rgba(67,232,168,.35);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .window::after{ /* liquid swirl */
+    content:"";position:absolute;inset:-30%;
+    background:conic-gradient(from 0deg, transparent, rgba(255,255,255,.18), transparent 55%, rgba(255,255,255,.10), transparent);
+    animation:swirl 9s linear infinite;
+  }
+  /* the answer text — red, directly on the green window */
+  .die{
+    position:relative;z-index:2;width:128px;display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    color:#b81f12;font-family:"Fraunces",serif;font-style:italic;font-weight:600;
+    font-size:13px;line-height:1.18;letter-spacing:-.01em;
+    text-shadow:0 1px 0 rgba(255,255,255,.25);
+    opacity:0;transform:scale(.7);
+    transition:opacity .5s ease, transform .55s cubic-bezier(.34,1.56,.64,1);
+  }
+  .die.show{opacity:1;transform:scale(1)}
+  .die span{display:block;padding:0 2px}
+  .idle-8{
+    position:absolute;z-index:3;font-family:"Fraunces",serif;font-size:58px;color:#b81f12;
+    width:64px;height:64px;
+    display:flex;align-items:center;justify-content:center;font-style:italic;font-weight:600;
+    text-shadow:0 1px 0 rgba(255,255,255,.3);transition:opacity .35s,transform .35s;
+  }
+  .idle-8.hide{opacity:0;transform:scale(.4)}
+  @keyframes swirl{to{transform:rotate(360deg)}}
+
+  /* verdict tag */
+  .verdict{height:18px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);
+    opacity:0;transition:opacity .4s;text-align:center}
+  .verdict.show{opacity:1}
+
+  .controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  button.cta{
+    font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:#04130d;background:var(--culture);border:none;border-radius:999px;padding:14px 28px;cursor:pointer;
+    font-weight:700;transition:transform .15s, box-shadow .25s, opacity .2s;
+    box-shadow:0 8px 24px rgba(67,232,168,.25);
+  }
+  button.cta:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(67,232,168,.4)}
+  button.cta:active{transform:translateY(0)}
+  button.cta:disabled{opacity:.4;cursor:wait;transform:none}
+  button.ghost{background:transparent;color:var(--muted);box-shadow:none;border:1px solid var(--line)}
+  button.ghost:hover{color:var(--ink);box-shadow:none}
+
+  footer{font-size:10px;color:#3c504b;letter-spacing:.2em;text-transform:uppercase;text-align:center;line-height:2;margin-top:6px}
+  footer b{color:var(--culture-dim)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker"><span class="dot"></span> Synthesis Capital · Friday Diligence Engine</div>
+      <h1>The <em>Oracle</em></h1>
+      <p class="sub">Type your burning investment question, then shake. Conviction not guaranteed. Not investment advice — please don't show the LPs.</p>
+    </header>
+
+    <div class="qbox">
+      <label for="q">Your question</label>
+      <textarea id="q" placeholder="Should we lead Ruby Bio's round?"></textarea>
+    </div>
+
+    <div class="stage">
+      <div class="glow" id="glow"></div>
+      <div class="ball" id="ball" title="Shake me">
+        <div class="window">
+          <div class="idle-8" id="idle8">8</div>
+          <div class="die" id="die"><span id="ans"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+
+    <div class="controls">
+      <button class="cta" id="shake">Consult the Oracle</button>
+      <button class="cta ghost" id="reset">Reset</button>
+    </div>
+
+    <footer>
+      Decisions are 100% binding* &nbsp;·&nbsp; <b>*they are not</b><br>
+      Built for the team · have a good weekend
+    </footer>
+  </div>
+
+<script>
+  const ANSWERS = [
+    // positive
+    {t:"Strong term sheet energy", v:"affirmative", c:"#43e8a8"},
+    {t:"The tech is strong", v:"affirmative", c:"#43e8a8"},
+    {t:"The TEA checks out — proceed", v:"affirmative", c:"#43e8a8"},
+    {t:"COGS bridge holds. Lead it.", v:"affirmative", c:"#43e8a8"},
+    {t:"House-view model agrees", v:"affirmative", c:"#43e8a8"},
+    {t:"Costa would say yes", v:"affirmative", c:"#43e8a8"},
+    {t:"Scale-up risk acceptable", v:"affirmative", c:"#43e8a8"},
+    {t:"Conviction confirmed. Send the LOI.", v:"affirmative", c:"#43e8a8"},
+    {t:"IC will love this one", v:"affirmative", c:"#43e8a8"},
+    // neutral / try again  (weighted to appear often)
+    {t:"Ask again later", v:"ask again later", c:"#f4b24a"},
+    {t:"Ask again later", v:"ask again later", c:"#f4b24a"},
+    {t:"Ask again later", v:"ask again later", c:"#f4b24a"},
+    {t:"Better not tell you now", v:"ask again later", c:"#f4b24a"},
+    {t:"Cannot predict now — ask again later", v:"ask again later", c:"#f4b24a"},
+    {t:"Concentrate and ask again", v:"ask again later", c:"#f4b24a"},
+    {t:"Why are we not looking at The Better Meat Co?", v:"reply hazy", c:"#f4b24a"},
+    {t:"Need an expert call first", v:"reply hazy", c:"#f4b24a"},
+    {t:"Re-run the tornado analysis", v:"reply hazy", c:"#f4b24a"},
+    {t:"Insufficient diligence — ask again", v:"reply hazy", c:"#f4b24a"},
+    {t:"Founder projections look… optimistic", v:"reply hazy", c:"#f4b24a"},
+    {t:"Defer to next IC", v:"reply hazy", c:"#f4b24a"},
+    {t:"Shake harder. Read the data room.", v:"reply hazy", c:"#f4b24a"},
+    {t:"Ask Amanda to build the model", v:"reply hazy", c:"#f4b24a"},
+    // negative
+    {t:"Founder TEA ≠ engineering reality", v:"outlook not so good", c:"#f0604d"},
+    {t:"Single-sector binary bet. Pass.", v:"outlook not so good", c:"#f0604d"},
+    {t:"The unit economics say no", v:"outlook not so good", c:"#f0604d"},
+    {t:"Science project, not a company", v:"outlook not so good", c:"#f0604d"},
+    {t:"Walk away. Politely.", v:"outlook not so good", c:"#f0604d"},
+    {t:"Not at this valuation", v:"outlook not so good", c:"#f0604d"},
+  ];
+
+  const ball = document.getElementById('ball');
+  const die = document.getElementById('die');
+  const ans = document.getElementById('ans');
+  const idle8 = document.getElementById('idle8');
+  const glow = document.getElementById('glow');
+  const verdict = document.getElementById('verdict');
+  const shakeBtn = document.getElementById('shake');
+  const resetBtn = document.getElementById('reset');
+  let busy = false, last = -1;
+
+  function pick(){
+    let i; do { i = Math.floor(Math.random()*ANSWERS.length); } while(i===last && ANSWERS.length>1);
+    last = i; return ANSWERS[i];
+  }
+
+  function consult(){
+    if(busy) return;
+    busy = true; shakeBtn.disabled = true;
+    // reset visuals
+    die.classList.remove('show');
+    verdict.classList.remove('show');
+    idle8.classList.remove('hide');
+    ball.classList.remove('shake');
+    void ball.offsetWidth; // reflow to restart animation
+    ball.classList.add('shake');
+    glow.style.background = '#43e8a8'; glow.style.opacity = '.65';
+
+    setTimeout(()=>{ idle8.classList.add('hide'); }, 260);
+
+    setTimeout(()=>{
+      const a = pick();
+      ans.textContent = a.t;
+      glow.style.background = '#43e8a8'; glow.style.opacity = '.55';
+      die.classList.add('show');
+      verdict.textContent = '⟶ ' + a.v;
+      verdict.style.color = a.c;
+      verdict.classList.add('show');
+      busy = false; shakeBtn.disabled = false;
+    }, 700);
+  }
+
+  function reset(){
+    die.classList.remove('show');
+    verdict.classList.remove('show');
+    idle8.classList.remove('hide');
+    glow.style.background = '#43e8a8'; glow.style.opacity = '.5';
+    document.getElementById('q').value = '';
+    last = -1;
+  }
+
+  shakeBtn.addEventListener('click', consult);
+  ball.addEventListener('click', consult);
+  resetBtn.addEventListener('click', reset);
+  document.getElementById('q').addEventListener('keydown', e=>{
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); consult(); }
+  });
+</script>
+</body>
+</html>
